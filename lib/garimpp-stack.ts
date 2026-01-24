@@ -3,7 +3,7 @@ import { Construct } from 'constructs';
 import { TableConstruct } from './constructs/table';
 import { ScheduleConstruct } from './constructs/schedule';
 import { PrepFnConstruct } from './constructs/fn-prep';
-import { WebScrapingEnjoeiFnConstruct  } from './constructs/fn-scraping-enjoei';
+import { ExtractEnjoeiFnConstruct  } from './constructs/fn-extract-enjoei';
 import { ReportFnConstruct } from './constructs/fn-report';
 import { StepFunctionsConstruct } from './constructs/step-functions';
 
@@ -19,14 +19,16 @@ export class GarimppStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props: GarimppProps) {
     super(scope, id, props);
 
-    const tableConstruct = new TableConstruct(this, "TableConstruct", {envName: props.envName});
+    const tableConstruct = new TableConstruct(this, "TableConstruct", {
+      envName: props.envName
+    });
 
     const prepFnConstruct = new PrepFnConstruct(this, "PrepFnConstruct", {
       envName: props.envName,
       table: tableConstruct.table
     })
 
-    const webScrapingEnjoeiFnConstruct = new WebScrapingEnjoeiFnConstruct(this, "WebScrapingEnjoeiFnConstruct", {
+    const extractEnjoeiFnConstruct = new ExtractEnjoeiFnConstruct(this, "ExtractEnjoeiFnConstruct", {
       envName: props.envName
     })
 
@@ -39,8 +41,8 @@ export class GarimppStack extends cdk.Stack {
     const sfnConstruct = new StepFunctionsConstruct(this, "StepFunctionsConstruct", {
       envName: props.envName,
       prepFn: prepFnConstruct.fn,
-      webScrapingFns: [
-        { name: "Enjoei", fn: webScrapingEnjoeiFnConstruct.fn }
+      extractFns: [
+        { name: "ENJOEI", fn: extractEnjoeiFnConstruct.fn }
       ],
       reportFn: reportFnConstruct.fn
     })

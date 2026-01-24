@@ -1,7 +1,9 @@
 from service import enjoei
 
 def scrap_products(query: dict):
-    if not query.get("active", True):
+    extracts = query.get("extracts", [])
+
+    if extracts != [] and "ENJOEI" not in extracts:
         return []
 
     urls = enjoei.get_search_urls(query)

@@ -1,6 +1,7 @@
 from aws import ses
 from pipelines import (
     flat_data,
+    persist_products,
     merge_products,
     organize_report,
     get_html_content
@@ -13,9 +14,10 @@ def handler(event: dict, context: dict):
     for query in queries:
         query["products"] = merge_products(
             query['sk'],
-            query["products"],
-            query.get("period", 2)
+            query["products"]
         )
+
+        persist_products(query['products'])
 
     queries = organize_report(queries)
 

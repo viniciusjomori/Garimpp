@@ -7,19 +7,19 @@ export interface LambdaProps {
     envName: string,
 }
 
-export class WebScrapingEnjoeiFnConstruct extends Construct {
+export class ExtractEnjoeiFnConstruct extends Construct {
     public readonly fn: lambda.Function
 
     constructor(scope: Construct, id: string, props: LambdaProps) {
         super(scope, id);
 
-        const role = new iam.Role(this, 'WebScrapingEnjoeiFnRole', {
+        const role = new iam.Role(this, 'ExtractEnjoeiFnRole', {
             assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
         });
 
-        this.fn = new lambda.DockerImageFunction(this, "WebScrapingEnjoeiFn", {
-            functionName: `GarimppWebScraping-Enjoei-${props.envName}`,
-            code: lambda.DockerImageCode.fromImageAsset("./images/scraping-enjoei"),
+        this.fn = new lambda.DockerImageFunction(this, "ExtractEnjoeiFn", {
+            functionName: `GarimppExtract-ENJOEI-${props.envName}`,
+            code: lambda.DockerImageCode.fromImageAsset("./images/extract-enjoei"),
             memorySize: 1024,
             role: role,
             timeout: cdk.Duration.minutes(15),

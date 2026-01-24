@@ -7,7 +7,7 @@ import * as tasks from 'aws-cdk-lib/aws-stepfunctions-tasks';
 export interface LambdaProps {
     envName: string,
     prepFn: lambda.IFunction;
-    webScrapingFns: Array<{
+    extractFns: Array<{
         name: string,
         fn: lambda.Function
     }>,
@@ -25,15 +25,15 @@ export class StepFunctionsConstruct extends Construct {
             outputPath: '$.Payload'
         });
 
-        const parallel = new sfn.Parallel(this, 'WebScrapingParallel', {
+        const parallel = new sfn.Parallel(this, 'ExtractParallel', {
             resultPath: '$.products'
         });
 
-        props.webScrapingFns.forEach((scrap, index) => {
-            const name = scrap.name.toUpperCase();
+        props.extractFns.forEach((extract, index) => {
+            const name = extract.name.toUpperCase();
             parallel.branch(
-                new tasks.LambdaInvoke(this, `WebScrapingTask-${name}`, {
-                    lambdaFunction: scrap.fn,
+                new tasks.LambdaInvoke(this, `ExtractTask-${name}`, {
+                    lambdaFunction: extract.fn,
                     payload: sfn.TaskInput.fromJsonPathAt('$'),
                     outputPath: '$.Payload'
                 })
@@ -64,12 +64,14 @@ export class StepFunctionsConstruct extends Construct {
 
         this.stateMachine = new sfn.StateMachine(this, 'StateMachine', {
             stateMachineName: `GarimppStateMachine-${props.envName}`,
-            definition: prepTask.next(userMap),
-            timeout: cdk.Duration.minutes(15)
+            definitionBody: sfn.DefinitionBody.fromChainable(
+                prepTask.next(userMap)
+            ),
+            timeout: cdk.Duration.minutes(60)
         });
 
         props.prepFn.grantInvoke(this.stateMachine);
         props.reportFn.grantInvoke(this.stateMachine);
-        props.webScrapingFns.forEach(scrap => scrap.fn.grantInvoke(this.stateMachine));
+        props.extractFns.forEach(extract => extract.fn.grantInvoke(this.stateMachine));
     }
 }
