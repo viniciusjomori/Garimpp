@@ -1,3 +1,4 @@
+import os
 from aws import ses
 from pipelines import (
     flat_data,
@@ -28,8 +29,7 @@ def handler(event: dict, context: dict):
     ses.send(
         content=html_content,
         subject="Garimpp Alert",
-        to=[user['email']],
-        cc=[user['cc']] if user.get("cc", None) else None,
+        to=user['email']
     )
 
     return {

@@ -11,10 +11,20 @@ from_address = os.getenv("EMAIL_FROM_ADDRESS")
 
 ses_client = boto3.client("ses")
 
+def normalize_addresses(adresses) -> list[str]:
+    if isinstance(adresses, []):
+        return adresses
+
+    if isinstance(adresses, str):
+        return [adresses]
+
+    if not adresses:
+        return []
+
 def send(content: str, subject=None, to=None, cc=None, bcc=None, files=None):
-    to = to or []
-    cc = cc or []
-    bcc = bcc or []
+    to = normalize_addresses(to)
+    cc = normalize_addresses(cc)
+    bcc = normalize_addresses(bcc)
     files = files or []
 
     msg = create_message(content, subject, to, cc, files)
